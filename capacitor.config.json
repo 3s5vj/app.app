@@ -1,0 +1,9 @@
+{
+  "appId": "com.ashur.safestore",
+  "appName": "آشـور",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#151636"
+  }
+}

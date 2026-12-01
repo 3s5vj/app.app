@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com https://www.googletagmanager.com data: blob:; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net https://*.google-analytics.com;">
+    <meta name="theme-color" content="#1A1B3A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="آشـور">
+    <title>آشـور - إدارة الوصولات</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="logo.jpg" type="image/jpeg">
+    <link rel="apple-touch-icon" href="logo.jpg">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+
+        :root {
+            --primary: #252754;
+            --primary-dark: #151636;
+            --primary-light: #353875;
+            --cream: #F6F1E4;
+            --cream-soft: #FAF7EF;
+            --cream-border: #E5DEC9;
+            --gold: #C9A96E;
+            --gold-light: #DFC38D;
+            --gold-dark: #AE8B4B;
+            --white: #FFFFFF;
+            --danger: #E03E52;
+            --success: #16A34A;
+            --text: #1E2046;
+            --muted: #6E7191;
+            --shadow-sm: 0 2px 10px rgba(21, 22, 54, 0.06);
+            --shadow-md: 0 8px 28px rgba(21, 22, 54, 0.10);
+            --shadow-lg: 0 20px 50px rgba(21, 22, 54, 0.22);
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { overscroll-behavior-y: contain; overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
+        body {
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--cream); color: var(--text); min-height: 100dvh; overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent; padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(37, 39, 84, 0.25); border-radius: 99px; }
+
+        svg.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+        /* ===== SMOOTH SPLASH ===== */
+        #splashScreen {
+            position: fixed; inset: 0; z-index: 20000;
+            background: radial-gradient(circle at 50% 40%, #2B2D5B 0%, #141533 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+        }
+        #splashScreen.done { opacity: 0; transform: scale(1.05); pointer-events: none; }
+        .splash-logo-wrap {
+            width: 116px; height: 116px; border-radius: 50%; padding: 3px;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+            box-shadow: 0 12px 36px rgba(201, 169, 110, 0.35);
+            animation: splashPop 0.75s var(--ease) forwards; overflow: hidden;
+        }
+        .splash-logo-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+        .splash-name { margin-top: 16px; color: var(--white); font-size: 1.6rem; font-weight: 800; opacity: 0; animation: splashText 0.5s 0.2s var(--ease) forwards; }
+        @keyframes splashPop { 0% { opacity: 0; transform: scale(0.72); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes splashText { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.95) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes pulse-green { 0%,100% { box-shadow: 0 0 0 0 rgba(22,163,74,0.55); } 50% { box-shadow: 0 0 0 7px rgba(22,163,74,0); } }
+        @keyframes pulse-red { 0%,100% { box-shadow: 0 0 0 0 rgba(224,62,82,0.55); } 50% { box-shadow: 0 0 0 7px rgba(224,62,82,0); } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+        /* ===== AUTH SCREEN ===== */
+        .auth-screen {
+            position: fixed; inset: 0; z-index: 10000;
+            background: linear-gradient(155deg, #141533 0%, #252754 55%, #1c1e45 100%);
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px; overflow-y: auto; transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+        }
+        .auth-screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.02); }
+        .auth-box {
+            background: var(--cream-soft); border-radius: 28px; padding: 30px 24px;
+            width: 100%; max-width: 410px; text-align: center;
+            box-shadow: 0 28px 70px rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.6);
+            animation: modalPop 0.4s var(--ease);
+        }
+        .auth-logo {
+            width: 96px; height: 96px; object-fit: cover; border-radius: 50%;
+            border: 3px solid var(--gold); box-shadow: var(--shadow-md);
+            margin: 0 auto 12px; display: block; background: var(--cream);
+        }
+        .auth-title { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 2px; }
+        .auth-subtitle { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
+
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--cream-border); padding: 4px; border-radius: 999px; margin-bottom: 16px; }
+        .auth-tab { height: 38px; border: none; border-radius: 999px; background: transparent; font-family: inherit; font-weight: 700; font-size: 0.88rem; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+        .auth-tab.active { background: var(--primary); color: var(--white); box-shadow: 0 3px 10px rgba(37,39,84,0.22); }
+
+        .input-wrap { position: relative; margin-bottom: 12px; }
+        .auth-input {
+            width: 100%; height: 48px; padding: 0 42px; border: 1.5px solid var(--cream-border);
+            border-radius: 14px; font-family: inherit; font-size: 0.94rem; color: var(--primary); background: var(--white);
+        }
+        .auth-input:focus { border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(201,169,110,0.22); outline: none; }
+        .auth-input.error { border-color: var(--danger); animation: shake 0.35s; }
+        .input-ico { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; display: flex; }
+        .toggle-pass { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: none; background: transparent; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .btn-pill {
+            width: 100%; height: 48px; border: none; border-radius: 999px;
+            font-family: inherit; font-size: 0.98rem; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s;
+        }
+        .btn-pill:active { transform: scale(0.98); }
+        .btn-auth-main { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: var(--white); box-shadow: 0 6px 18px rgba(37,39,84,0.28); margin-top: 4px; }
+        .bio-btn { margin-top: 10px; display: none; background: var(--white); color: var(--primary); border: 1.5px solid var(--gold); }
+        .forgot-link { display: inline-block; margin-top: 14px; font-size: 0.84rem; font-weight: 700; color: var(--primary); background: none; border: none; cursor: pointer; font-family: inherit; }
+        .auth-error { color: var(--danger); font-size: 0.83rem; margin-top: 8px; min-height: 20px; font-weight: 600; }
+        .auth-hint { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+
+        .password-strength { height: 4px; border-radius: 99px; background: var(--cream-border); margin-top: 6px; overflow: hidden; }
+        .password-strength-bar { height: 100%; border-radius: 99px; transition: width 0.3s, background 0.3s; width: 0; }
+        .strength-weak { width: 25%; background: var(--danger); }
+        .strength-fair { width: 50%; background: #F59E0B; }
+        .strength-good { width: 75%; background: #0EA5E9; }
+        .strength-strong { width: 100%; background: var(--success); }
+        .strength-text { font-size: 0.74rem; margin-top: 3px; font-weight: 600; text-align: right; }
+
+        /* ===== MAIN APP ===== */
+        #mainApp { display: none; animation: fadeUp 0.35s var(--ease); }
+
+        .header {
+            background: rgba(21, 22, 54, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            position: sticky; top: 0; z-index: 1000; padding-top: env(safe-area-inset-top);
+            box-shadow: 0 4px 20px rgba(21, 22, 54, 0.2);
+        }
+        .header-content { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; gap: 10px; }
+        .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .header-logo { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; border: 2px solid var(--gold); flex-shrink: 0; background: var(--cream); }
+        .header-info h1 { font-size: 1.15rem; font-weight: 800; color: var(--white); line-height: 1.2; }
+        .header-info p { font-size: 0.7rem; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+        .btn {
+            height: 38px; padding: 0 15px; border: none; border-radius: 999px;
+            font-family: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s var(--ease); white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold-dark)); color: var(--primary-dark); box-shadow: 0 3px 12px rgba(201,169,110,0.3); }
+        .btn-glass { background: rgba(255,255,255,0.12); color: var(--white); border: 1px solid rgba(255,255,255,0.16); }
+        .btn-glass:hover { background: rgba(255,255,255,0.2); }
+        .btn-circle { width: 38px; height: 38px; padding: 0; border-radius: 50%; }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-success { background: var(--success); color: var(--white); }
+        .btn-danger { background: var(--danger); color: var(--white); }
+        .btn-soft { background: var(--cream-border); color: var(--primary); }
+
+        /* ===== FILTER CARDS & SEARCH ===== */
+        .top-controls { max-width: 1280px; margin: 0 auto; padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 12px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stat-card {
+            background: var(--white); border-radius: 16px; padding: 12px 14px;
+            display: flex; align-items: center; gap: 10px; cursor: pointer;
+            border: 2px solid transparent; box-shadow: var(--shadow-sm); transition: all 0.2s var(--ease); user-select: none;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .stat-card.active { border-color: var(--primary); background: linear-gradient(135deg, #FFFFFF 0%, #F2ECDC 100%); }
+        .stat-card.active-green { border-color: var(--success); background: #F0FDF4; }
+        .stat-card.active-red { border-color: var(--danger); background: #FFF1F2; }
+
+        .stat-ico { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .stat-ico.all { background: rgba(37,39,84,0.1); color: var(--primary); }
+        .stat-ico.ok { background: rgba(22,163,74,0.12); color: var(--success); }
+        .stat-ico.exp { background: rgba(224,62,82,0.12); color: var(--danger); }
+        .stat-num { font-size: 1.2rem; font-weight: 800; color: var(--primary); line-height: 1.1; }
+        .stat-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+        .search-wrap { position: relative; width: 100%; }
+        .search-wrap input {
+            width: 100%; height: 44px; padding: 0 42px 0 16px; border: 1.5px solid var(--cream-border);
+            border-radius: 999px; font-family: inherit; font-size: 0.9rem; background: var(--white); color: var(--text); box-shadow: var(--shadow-sm);
+        }
+        .search-wrap input:focus { border-color: var(--gold-dark); outline: none; }
+        .search-wrap .s-ico { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); display: flex; }
+
+        /* ===== RECEIPTS GRID ===== */
+        .main-content { max-width: 1280px; margin: 0 auto; padding: 12px 16px 36px; }
+        .receipts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+        .receipt-card {
+            background: var(--white); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-sm);
+            border: 1px solid var(--cream-border); transition: all 0.25s var(--ease); cursor: pointer;
+        }
+        .receipt-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--gold); }
+        .receipt-card-head { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; }
+        .receipt-num { color: var(--gold-light); font-size: 0.78rem; font-weight: 700; }
+        .receipt-dt { color: rgba(255,255,255,0.78); font-size: 0.74rem; }
+        .receipt-card-body { padding: 14px 16px; }
+        .receipt-name { font-size: 1.05rem; font-weight: 800; color: var(--primary); margin-bottom: 2px; }
+        .receipt-comp { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
+        .receipt-meta { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+        .receipt-meta-row { display: flex; align-items: center; gap: 6px; }
+        .receipt-card-foot { padding: 10px 16px; border-top: 1px solid var(--cream); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+        .w-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+        .w-badge.active { background: rgba(22,163,74,0.1); color: var(--success); }
+        .w-badge.expired { background: rgba(224,62,82,0.1); color: var(--danger); }
+        .w-badge.none { background: rgba(110,113,145,0.1); color: var(--muted); }
+        .w-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .w-dot.active { background: var(--success); animation: pulse-green 1.6s infinite; }
+        .w-dot.expired { background: var(--danger); animation: pulse-red 1.6s infinite; }
+
+        .receipt-amt { font-size: 0.98rem; font-weight: 800; color: var(--primary); }
+        .card-btns { display: flex; gap: 6px; }
+        .mini-btn {
+            width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--cream-border);
+            background: var(--cream-soft); color: var(--primary); cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .mini-btn:hover { background: var(--primary); color: var(--white); border-color: var(--primary); }
+        .mini-btn.del:hover { background: var(--danger); border-color: var(--danger); color: var(--white); }
+
+        .load-more-wrap { text-align: center; margin-top: 20px; display: none; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+        .empty-state svg { width: 52px; height: 52px; opacity: 0.35; margin-bottom: 10px; }
+
+        /* ===== MODALS ===== */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(21, 22, 54, 0.62); backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center; z-index: 5000; padding: 14px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--cream-soft); border-radius: 24px; width: 100%; max-width: 540px; max-height: 90dvh; overflow-y: auto; animation: modalPop 0.3s var(--ease); box-shadow: var(--shadow-lg); }
+        .modal-header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+        .modal-header h2 { color: var(--white); font-size: 1.08rem; font-weight: 700; }
+        .modal-close { width: 32px; height: 32px; border: none; background: rgba(255,255,255,0.16); color: var(--white); border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .modal-body { padding: 18px 20px; }
+        .form-group { margin-bottom: 13px; }
+        .form-group label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--primary); margin-bottom: 5px; }
+        .form-group label .opt { font-weight: 400; color: var(--muted); font-size: 0.74rem; }
+        .form-control { width: 100%; height: 44px; padding: 0 14px; border: 1.5px solid var(--cream-border); border-radius: 12px; font-family: inherit; font-size: 0.92rem; color: var(--text); background: var(--white); }
+        textarea.form-control { height: auto; min-height: 76px; padding: 10px 14px; resize: vertical; }
+        .form-control:focus { border-color: var(--gold-dark); outline: none; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .warranty-toggle { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--white); border: 1.5px solid var(--cream-border); border-radius: 12px; cursor: pointer; }
+        .warranty-toggle.active { border-color: var(--gold-dark); background: rgba(201,169,110,0.08); }
+        .toggle-switch { width: 44px; height: 24px; background: var(--cream-border); border-radius: 99px; position: relative; transition: 0.25s; flex-shrink: 0; }
+        .toggle-switch::after { content: ''; position: absolute; width: 20px; height: 20px; background: var(--white); border-radius: 50%; top: 2px; right: 2px; transition: 0.25s; }
+        .warranty-toggle.active .toggle-switch { background: var(--gold-dark); }
+        .warranty-toggle.active .toggle-switch::after { right: 22px; }
+
+        .warranty-options { display: none; margin-top: 10px; padding: 12px; background: var(--white); border-radius: 12px; border: 1.5px solid var(--cream-border); }
+        .warranty-options.show { display: block; }
+        .warranty-type-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .warranty-type-btn { height: 38px; border: 1.5px solid var(--cream-border); border-radius: 999px; background: var(--white); font-family: inherit; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+        .warranty-type-btn.active { border-color: var(--primary); background: var(--primary); color: var(--white); }
+        .warranty-duration-input { display: none; gap: 8px; align-items: center; }
+        .warranty-duration-input.show { display: flex; }
+
+        .modal-footer { padding: 0 20px 20px; display: flex; gap: 10px; }
+        .modal-footer .btn { flex: 1; height: 44px; }
+
+        /* ===== RECEIPT VIEW ===== */
+        .receipt-view { background: var(--cream); border-radius: 16px; overflow: hidden; border: 2px solid var(--primary); }
+        .receipt-view-header { padding: 16px 18px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); gap: 10px; }
+        .receipt-brand { display: flex; align-items: center; gap: 8px; }
+        .receipt-brand img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; border: 2px solid var(--gold); }
+        .receipt-brand-name { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+        .receipt-company-info { text-align: left; font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
+        .receipt-view-title { text-align: center; padding: 8px; font-size: 1rem; font-weight: 800; color: var(--primary); background: rgba(201,169,110,0.18); }
+        .receipt-view-date { display: flex; justify-content: space-between; padding: 8px 18px; font-size: 0.8rem; color: var(--muted); border-bottom: 1px dashed var(--cream-border); }
+        .receipt-view-body { padding: 8px 18px 14px; }
+        .receipt-field { display: flex; border-bottom: 1px solid var(--cream-border); padding: 9px 0; }
+        .receipt-field:last-child { border-bottom: none; }
+        .receipt-field-label { width: 95px; font-weight: 700; color: var(--primary); font-size: 0.86rem; flex-shrink: 0; }
+        .receipt-field-sep { margin: 0 8px; color: var(--gold-dark); font-weight: 700; }
+        .receipt-field-value { flex: 1; font-size: 0.9rem; word-break: break-word; }
+
+        .receipt-warranty-section { margin: 8px 18px 14px; padding: 10px 14px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .receipt-warranty-section.active { background: rgba(22,163,74,0.1); border: 1.5px solid rgba(22,163,74,0.28); }
+        .receipt-warranty-section.expired { background: rgba(224,62,82,0.1); border: 1.5px solid rgba(224,62,82,0.28); }
+        .warranty-status-text { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; }
+        .warranty-big-dot { width: 11px; height: 11px; border-radius: 50%; }
+        .warranty-big-dot.active { background: var(--success); animation: pulse-green 1.5s infinite; }
+        .warranty-big-dot.expired { background: var(--danger); animation: pulse-red 1.5s infinite; }
+
+        .receipt-view-footer { background: var(--primary); padding: 12px 18px; text-align: center; }
+        .receipt-view-footer p { color: var(--gold-light); font-size: 0.88rem; font-weight: 700; }
+        .receipt-view-footer .phones { color: rgba(255,255,255,0.85); font-size: 0.78rem; margin-top: 2px; direction: ltr; }
+        .view-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 20px 20px; }
+        .view-modal-actions .btn { height: 42px; width: 100%; }
+
+        .settings-card { background: var(--white); border: 1.5px solid var(--cream-border); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+        .settings-card h4 { color: var(--primary); margin-bottom: 4px; font-size: 0.96rem; }
+        .settings-card p { color: var(--muted); font-size: 0.8rem; margin-bottom: 10px; line-height: 1.55; }
+        .recovery-box { background: var(--cream); border: 1.5px dashed var(--gold-dark); border-radius: 10px; padding: 10px; font-family: monospace; font-size: 1rem; font-weight: 800; color: var(--primary); letter-spacing: 2px; direction: ltr; text-align: center; }
+
+        .install-step { background: var(--white); border: 1.5px solid var(--cream-border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: 0.86rem; line-height: 1.6; }
+        .confirm-dialog { text-align: center; padding: 24px 20px; }
+        .confirm-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+        .confirm-actions .btn { flex: 1; height: 42px; }
+
+        .toast-container { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 25000; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 90%; max-width: 380px; pointer-events: none; }
+        .toast { padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; color: var(--white); box-shadow: var(--shadow-md); animation: modalPop 0.28s var(--ease); text-align: center; }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.info { background: var(--primary); }
+
+        @media (max-width: 640px) {
+            .header-info p { display: none; }
+            .stats-grid { gap: 8px; }
+            .stat-card { padding: 10px; gap: 8px; border-radius: 14px; flex-direction: column; text-align: center; }
+            .stat-ico { width: 32px; height: 32px; }
+            .receipts-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .receipt-view-header { flex-direction: column; text-align: center; }
+            .receipt-company-info { text-align: center; }
+            .btn span.btn-txt { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splashScreen">
+        <div class="splash-logo-wrap"><img src="logo.jpg" alt="آشـور" onerror="this.style.display='none'"></div>
+        <div class="splash-name">آشـور</div>
+    </div>
+
+    <!-- ===== AUTH SCREEN ===== -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-box">
+            <img src="logo.jpg" alt="آشـور" class="auth-logo" onerror="this.style.display='none'">
+            <h2 class="auth-title">آشـور</h2>
+            <p class="auth-subtitle" id="authSubtitle">سجّل الدخول إلى حسابك</p>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+                <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">إنشاء حساب</button>
+            </div>
+
+            <div id="loginForm">
+                <div class="input-wrap">
+                    <span class="input-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                    <input type="text" class="auth-input" id="loginUser" placeholder="البريد الإلكتروني أو اسم المستخدم">
+                </div>
+                <div class="input-wrap">
+                    <span class="input-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                    <input type="password" class="auth-input" id="loginPass" placeholder="ادخل كلمة السر" onkeydown="if(event.key==='Enter')verifyLogin()">
+                    <button class="toggle-pass" type="button" onclick="togglePass('loginPass')"><svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+                <button type="button" class="btn-pill btn-auth-main" onclick="verifyLogin()">دخول</button>
+                <button type="button" class="btn-pill bio-btn" id="bioLoginBtn" onclick="unlockWithBiometrics()">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M12 10v4"/><path d="M7 12a5 5 0 0 1 10 0"/><path d="M4 12a8 8 0 0 1 16 0"/><path d="M2 12c0 5 3 9 10 9"/></svg>
+                    الفتح بالبصمة
+                </button>
+                <button type="button" class="forgot-link" onclick="openForgotModal()">نسيت كلمة المرور؟</button>
+            </div>
+
+            <div id="registerForm" style="display:none;">
+                <div class="input-wrap">
+                    <span class="input-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                    <input type="text" class="auth-input" id="regName" placeholder="اسم المستخدم">
+                </div>
+                <div class="input-wrap">
+                    <span class="input-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+                    <input type="email" class="auth-input" id="regEmail" placeholder="البريد الإلكتروني">
+                </div>
+                <div class="input-wrap">
+                    <span class="input-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                    <input type="password" class="auth-input" id="regPass" placeholder="كلمة السر (8 أحرف على الأقل)" oninput="checkStrength(this.value)">
+                    <button class="toggle-pass" type="button" onclick="togglePass('regPass')"><svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+                <div class="password-strength"><div class="password-strength-bar" id="strengthBar"></div></div>
+                <div class="strength-text" id="strengthText"></div>
+                <div class="input-wrap" style="margin-top: 10px;">
+                    <span class="input-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                    <input type="password" class="auth-input" id="regPassConfirm" placeholder="تأكيد كلمة السر">
+                </div>
+                <button type="button" class="btn-pill btn-auth-main" onclick="createAccount()">إنشاء الحساب</button>
+            </div>
+
+            <p class="auth-error" id="authError"></p>
+            <p class="auth-hint" id="attemptsHint"></p>
+        </div>
+    </div>
+
+    <!-- ===== MAIN APP ===== -->
+    <div id="mainApp">
+        <header class="header">
+            <div class="header-content">
+                <div class="header-brand">
+                    <img src="logo.jpg" alt="آشـور" class="header-logo" onerror="this.style.display='none'">
+                    <div class="header-info">
+                        <h1>آشـور</h1>
+                        <p>مختصون بصناعة وتجارة القاصات والابواب الحصينة</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button type="button" class="btn btn-gold" onclick="openAddModal()">
+                        <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span class="btn-txt">إضافة وصل</span>
+                    </button>
+                    <button type="button" class="btn btn-glass" id="headerInstallBtn" onclick="installPWA()" title="تحميل التطبيق">
+                        <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span class="btn-txt">تحميل التطبيق</span>
+                    </button>
+                    <button type="button" class="btn btn-glass btn-circle" onclick="openSettingsModal()" title="الإعدادات">
+                        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <section class="top-controls">
+            <div class="stats-grid">
+                <div class="stat-card active" id="filterAllCard" onclick="setFilter('all')">
+                    <div class="stat-ico all"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+                    <div><div class="stat-num" id="totalReceipts">0</div><div class="stat-lbl">الوصولات</div></div>
+                </div>
+                <div class="stat-card" id="filterActiveCard" onclick="setFilter('active')">
+                    <div class="stat-ico ok"><svg class="ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                    <div><div class="stat-num" id="activeWarranties">0</div><div class="stat-lbl">ضمان فعال</div></div>
+                </div>
+                <div class="stat-card" id="filterExpiredCard" onclick="setFilter('expired')">
+                    <div class="stat-ico exp"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+                    <div><div class="stat-num" id="expiredWarranties">0</div><div class="stat-lbl">ضمان منتهي</div></div>
+                </div>
+            </div>
+            <div class="search-wrap">
+                <span class="s-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                <input type="text" id="searchInput" placeholder="بحث بالاسم أو الشركة أو الرقم..." oninput="applyFilters()">
+            </div>
+        </section>
+
+        <main class="main-content">
+            <div class="receipts-grid" id="receiptsGrid"></div>
+            <div class="load-more-wrap" id="loadMoreWrap">
+                <button type="button" class="btn btn-soft" style="height:42px; padding:0 28px;" onclick="loadMoreCards()">عرض المزيد من الوصولات</button>
+            </div>
+            <div class="empty-state" id="emptyState" style="display:none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <h3>لا توجد وصولات مطابقة</h3>
+                <p style="font-size:0.85rem; margin-top:4px;">اضغط على "إضافة وصل" لإنشاء وصل جديد</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== ADD/EDIT MODAL ===== -->
+    <div class="modal-overlay" id="receiptModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">إضافة وصل جديد</h2>
+                <button type="button" class="modal-close" onclick="closeModal('receiptModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editId">
+                <div class="form-group"><label>اسم المشتري <span class="opt">(اختياري)</span></label><input type="text" class="form-control" id="customerName" placeholder="أدخل اسم المشتري"></div>
+                <div class="form-group"><label>اسم الشركة <span class="opt">(اختياري)</span></label><input type="text" class="form-control" id="companyName" placeholder="أدخل اسم الشركة"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>العنوان <span class="opt">(اختياري)</span></label><input type="text" class="form-control" id="address" placeholder="العنوان"></div>
+                    <div class="form-group"><label>رقم الهاتف <span class="opt">(اختياري)</span></label><input type="tel" class="form-control" id="phone" placeholder="رقم الهاتف" style="direction:ltr;text-align:right;"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>تاريخ الشراء <span class="opt">(اختياري)</span></label><input type="date" class="form-control" id="purchaseDate"></div>
+                    <div class="form-group"><label>وقت الشراء <span class="opt">(اختياري)</span></label><input type="time" class="form-control" id="purchaseTime"></div>
+                </div>
+                <div class="form-group"><label>المبلغ الكلي <span class="opt">(اختياري)</span></label><input type="text" class="form-control" id="totalAmount" placeholder="مثال: 500,000 دينار"></div>
+                <div class="form-group"><label>التفاصيل <span class="opt">(اختياري)</span></label><textarea class="form-control" id="details" placeholder="تفاصيل المنتج أو الخدمة"></textarea></div>
+                <div class="form-group"><label>الملاحظات <span class="opt">(اختياري)</span></label><textarea class="form-control" id="notes" placeholder="ملاحظات إضافية"></textarea></div>
+                <div class="form-group">
+                    <label>الضمان <span class="opt">(اختياري)</span></label>
+                    <div class="warranty-toggle" id="warrantyToggle" onclick="toggleWarranty()"><div class="toggle-switch"></div><span style="font-weight:600;font-size:0.9rem;">إضافة ضمان</span></div>
+                    <div class="warranty-options" id="warrantyOptions">
+                        <div class="warranty-type-btns">
+                            <button type="button" class="warranty-type-btn active" onclick="setWarrantyType('lifetime',this)">مدى الحياة</button>
+                            <button type="button" class="warranty-type-btn" onclick="setWarrantyType('duration',this)">مدة محددة</button>
+                        </div>
+                        <div class="warranty-duration-input" id="warrantyDurationInput">
+                            <input type="number" class="form-control" id="warrantyDuration" placeholder="المدة" min="1" style="width:100px;">
+                            <select class="form-control" id="warrantyUnit" style="width:auto;"><option value="days">يوم</option><option value="months" selected>شهر</option><option value="years">سنة</option></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-gold" onclick="saveReceipt()" id="saveBtn">حفظ الوصل</button>
+                <button type="button" class="btn btn-soft" onclick="closeModal('receiptModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== VIEW MODAL ===== -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal" style="max-width:520px;">
+            <div class="modal-header"><h2>تفاصيل الوصل</h2><button type="button" class="modal-close" onclick="closeModal('viewModal')">✕</button></div>
+            <div class="modal-body" style="padding:16px;"><div class="receipt-view" id="receiptViewContent"></div></div>
+            <div class="view-modal-actions" id="viewModalActions"></div>
+        </div>
+    </div>
+
+    <!-- ===== SETTINGS MODAL (CLEAN, NO CLOUD CONFIG) ===== -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal" style="max-width:460px;">
+            <div class="modal-header"><h2>الإعدادات</h2><button type="button" class="modal-close" onclick="closeModal('settingsModal')">✕</button></div>
+            <div class="modal-body">
+                <div class="settings-card">
+                    <h4>بيانات الحساب والبصمة</h4>
+                    <p id="accountInfoText">الحساب المسجل</p>
+                    <button type="button" class="btn btn-primary" style="width:100%; height:42px;" id="bioToggleBtn" onclick="toggleBiometrics()">تفعيل بصمة الإصبع</button>
+                </div>
+                <div class="settings-card">
+                    <h4>النسخة الاحتياطية</h4>
+                    <p>احفظ نسخة من جميع الوصولات في ملف على جهازك أو استعدها في أي وقت.</p>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn btn-gold" style="flex:1; height:40px;" onclick="exportBackup()">تصدير نسخة</button>
+                        <button type="button" class="btn btn-primary" style="flex:1; height:40px;" onclick="importData()">استيراد نسخة</button>
+                    </div>
+                </div>
+                <div class="settings-card">
+                    <h4>رمز الاسترداد الاحتياطي</h4>
+                    <p>احتفظ بهذا الرمز لإعادة تعيين كلمة المرور إذا نسيتها:</p>
+                    <div class="recovery-box" id="recoveryCodeDisplay">----</div>
+                </div>
+                <button type="button" class="btn btn-danger" style="width:100%; height:44px; margin-top:4px;" onclick="logout()">تسجيل الخروج</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== INSTALL GUIDE MODAL ===== -->
+    <div class="modal-overlay" id="installModal">
+        <div class="modal" style="max-width:430px;">
+            <div class="modal-header"><h2>تحميل وتثبيت تطبيق آشـور</h2><button type="button" class="modal-close" onclick="closeModal('installModal')">✕</button></div>
+            <div class="modal-body">
+                <div class="install-step"><b>📱 على هواتف أندرويد (Chrome):</b><br>اضغط على قائمة المتصفح (⋮) بالأعلى ثم اختر <b>"تثبيت التطبيق"</b> أو <b>"الإضافة إلى الشاشة الرئيسية"</b>.</div>
+                <div class="install-step"><b>🍏 على هواتف آيفون (Safari):</b><br>اضغط على زر المشاركة (⬆️) بالأسفل ثم اختر <b>"إضافة إلى الشاشة الرئيسية"</b>.</div>
+                <div class="install-step"><b>💻 على الكمبيوتر (Chrome / Edge):</b><br>اضغط على أيقونة التثبيت في شريط العنوان بالأعلى.</div>
+                <button type="button" class="btn btn-primary" style="width:100%; height:42px; margin-top:6px;" onclick="closeModal('installModal')">حسناً</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FORGOT PASSWORD MODAL ===== -->
+    <div class="modal-overlay" id="forgotModal">
+        <div class="modal" style="max-width:420px;">
+            <div class="modal-header"><h2>استعادة كلمة المرور</h2><button type="button" class="modal-close" onclick="closeModal('forgotModal')">✕</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>البريد الإلكتروني</label><input type="email" class="form-control" id="forgotEmail" placeholder="أدخل بريدك الإلكتروني"></div>
+                <button type="button" class="btn btn-gold" style="width:100%; height:42px; margin-bottom:14px;" onclick="sendResetEmail()">إرسال رابط التحقق إلى البريد</button>
+                <hr style="border:none; border-top:1px solid var(--cream-border); margin:12px 0;">
+                <div class="form-group"><label>أو أدخل رمز الاسترداد الاحتياطي:</label><input type="text" class="form-control" id="forgotRecoveryCode" placeholder="ASHUR-XXXX-XXXX" style="direction:ltr; text-align:center;"></div>
+                <div class="form-group"><label>كلمة المرور الجديدة</label><input type="password" class="form-control" id="forgotNewPass" placeholder="8 أحرف على الأقل"></div>
+                <button type="button" class="btn btn-primary" style="width:100%; height:42px;" onclick="resetWithRecoveryCode()">إعادة تعيين كلمة المرور</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CONFIRM MODAL ===== -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal" style="max-width:380px;">
+            <div class="modal-body">
+                <div class="confirm-dialog">
+                    <h3 style="color:var(--primary); margin-bottom:6px;">تأكيد الحذف</h3>
+                    <p id="confirmMessage" style="color:var(--muted); font-size:0.9rem;">هل أنت متأكد من حذف هذا الوصل؟</p>
+                    <div class="confirm-actions">
+                        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">حذف</button>
+                        <button type="button" class="btn btn-soft" onclick="closeModal('confirmModal')">إلغاء</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <input type="file" id="importFileInput" accept=".ashur,.json" style="display:none" onchange="handleImport(event)">
+
+<script>
+const DB_NAME = 'AshurReceiptsStore_v3';
+const DB_VERSION = 1;
+const STORE_NAME = 'receipts';
+const OLD_DB_NAME = 'AshurVaultDB_v2';
+const AUTH_KEY = 'ashur_auth_v2';
+const BIO_KEY = 'ashur_bio_v3';
+const SESSION_PASS_KEY = 'ashur_active_session';
+const PBKDF2_ITER = 150000;
+const PAGE_SIZE = 40;
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MS = 5 * 60 * 1000;
+
+const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDyKmJJaoTmQa27ZGKV7WR0YvucXkqca50",
+    authDomain: "ashur-7e446.firebaseapp.com",
+    projectId: "ashur-7e446",
+    storageBucket: "ashur-7e446.firebasestorage.app",
+    messagingSenderId: "976592714829",
+    appId: "1:976592714829:web:fafd0d6a211a474c1df004",
+    measurementId: "G-QKX1XHYCM6"
+};
+
+let db = null, cryptoKey = null, currentRawPassword = null;
+let allReceipts = [], filteredReceipts = [], renderedCount = 0;
+let currentFilter = 'all', currentWarrantyType = 'lifetime', warrantyEnabled = false;
+let loginAttempts = 0, lockoutUntil = 0, deferredPrompt = null;
+let fbApp = null, fbAuth = null, fbDb = null;
+
+// ============ PWA & INSTALL ============
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+});
+async function installPWA() {
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+    // On Android: if ashur.apk is hosted alongside the site, download APK directly
+    if (isAndroid && location.protocol.startsWith('http')) {
+        try {
+            const res = await fetch('./ashur.apk', { method: 'HEAD' });
+            if (res.ok) {
+                const a = document.createElement('a');
+                a.href = './ashur.apk';
+                a.download = 'ashur.apk';
+                a.click();
+                showToast('جاري تحميل تطبيق آشـور (APK)...', 'success');
+                return;
+            }
+        } catch {}
+    }
+
+    // On Desktop (Laptop) or Android with PWA prompt ready: install directly
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') showToast('تم تثبيت تطبيق آشـور بنجاح', 'success');
+        deferredPrompt = null;
+        return;
+    }
+
+    // Fallback tailored to user's device
+    const body = document.querySelector('#installModal .modal-body');
+    if (isIOS) {
+        body.innerHTML = `
+            <div class="install-step"><b>🍏 تثبيت تطبيق آشـور على آيفون / آيباد:</b><br>1. اضغط على زر المشاركة <b>(⬆️)</b> أسفل متصفح Safari.<br>2. اختر <b>"إضافة إلى الشاشة الرئيسية" (Add to Home Screen)</b>.<br>3. اضغط <b>إضافة</b> وسينزل التطبيق بأيقونة آشـور!</div>
+            <button type="button" class="btn btn-primary" style="width:100%; height:42px; margin-top:6px;" onclick="closeModal('installModal')">حسناً</button>`;
+    } else if (isAndroid) {
+        body.innerHTML = `
+            <div class="install-step"><b>📱 تثبيت تطبيق آشـور على أندرويد:</b><br>اضغط على قائمة المتصفح <b>(⋮)</b> بالأعلى ثم اختر <b>"تثبيت التطبيق"</b> أو <b>"الإضافة إلى الشاشة الرئيسية"</b>.<br><br><small style="color:var(--muted)">ملاحظة: إذا رفعت ملف <code>ashur.apk</code> بجانب الموقع، سيبدأ تحميل الـ APK تلقائياً عند الضغط.</small></div>
+            <button type="button" class="btn btn-primary" style="width:100%; height:42px; margin-top:6px;" onclick="closeModal('installModal')">حسناً</button>`;
+    } else {
+        body.innerHTML = `
+            <div class="install-step"><b>💻 تثبيت تطبيق آشـور على اللابتوب:</b><br>اضغط على أيقونة التثبيت <b>(📥)</b> في شريط العنوان أعلى المتصفح (Chrome أو Edge) لتثبيته كتطبيق مستقل على جهازك.</div>
+            <button type="button" class="btn btn-primary" style="width:100%; height:42px; margin-top:6px;" onclick="closeModal('installModal')">حسناً</button>`;
+    }
+    openModal('installModal');
+}
+
+// ============ CRYPTO ============
+async function deriveKey(password, salt, iterations = PBKDF2_ITER) {
+    const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptData(key, data) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(data)));
+    return { iv: Array.from(iv), data: Array.from(new Uint8Array(enc)) };
+}
+async function decryptData(key, obj) {
+    const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(obj.iv) }, key, new Uint8Array(obj.data));
+    return JSON.parse(new TextDecoder().decode(dec));
+}
+async function hashPassword(password, salt) {
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password + btoa(String.fromCharCode(...salt))));
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ============ FIREBASE BACKGROUND INIT ============
+async function initFirebase() {
+    if (!navigator.onLine) return;
+    try {
+        if (typeof firebase === 'undefined') {
+            const ld = s => new Promise(res => { const el = document.createElement('script'); el.src = s; el.onload = res; el.onerror = res; document.head.appendChild(el); });
+            await ld('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
+            await ld('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js');
+            await ld('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js');
+        }
+        if (typeof firebase === 'undefined') return;
+        fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+    } catch {}
+}
+async function getCloudKey(uid) {
+    const raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(uid + 'ASHUR_CLOUD_VAULT_2025'));
+    return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+}
+async function syncToCloud() {
+    if (!fbDb || !fbAuth?.currentUser) return;
+    try {
+        const cloudKey = await getCloudKey(fbAuth.currentUser.uid);
+        const encrypted = await encryptData(cloudKey, allReceipts);
+        await fbDb.collection('vaults').doc(fbAuth.currentUser.uid).set({ encrypted, v: 2, updatedAt: new Date().toISOString() });
+    } catch {}
+}
+async function syncFromCloud() {
+    if (!fbDb || !fbAuth?.currentUser) return;
+    try {
+        const doc = await fbDb.collection('vaults').doc(fbAuth.currentUser.uid).get();
+        if (doc.exists && doc.data().encrypted) {
+            const d = doc.data();
+            const key = d.v === 2 ? await getCloudKey(fbAuth.currentUser.uid) : cryptoKey;
+            const list = await decryptData(key, d.encrypted);
+            for (const r of list) await dbPutReceipt(r);
+            await loadReceipts();
+        }
+    } catch {}
+}
+
+// ============ AUTH ============
+function switchAuthTab(tab) {
+    document.getElementById('authError').textContent = '';
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('authSubtitle').textContent = tab === 'login' ? 'سجّل الدخول إلى حسابك' : 'أنشئ حساباً جديداً';
+}
+function checkStrength(p) {
+    const bar = document.getElementById('strengthBar'), txt = document.getElementById('strengthText');
+    let s = 0;
+    if (p.length >= 8) s++; if (p.length >= 12) s++;
+    if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^a-zA-Z0-9]/.test(p)) s++;
+    bar.className = 'password-strength-bar';
+    if (s <= 1) { bar.classList.add('strength-weak'); txt.textContent = 'ضعيفة'; txt.style.color = '#E03E52'; }
+    else if (s === 2) { bar.classList.add('strength-fair'); txt.textContent = 'متوسطة'; txt.style.color = '#F59E0B'; }
+    else if (s === 3) { bar.classList.add('strength-good'); txt.textContent = 'جيدة'; txt.style.color = '#0EA5E9'; }
+    else { bar.classList.add('strength-strong'); txt.textContent = 'قوية جداً'; txt.style.color = '#16A34A'; }
+}
+function generateRecoveryCode() {
+    const p = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+    return `ASHUR-${p()}-${p()}`;
+}
+
+async function createAccount() {
+    const username = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('regPass').value;
+    const confirm = document.getElementById('regPassConfirm').value;
+    const err = document.getElementById('authError');
+
+    if (!username && !email) { err.textContent = 'أدخل اسم المستخدم أو البريد الإلكتروني'; return; }
+    if (pass.length < 8) { err.textContent = 'كلمة السر يجب أن تكون 8 أحرف على الأقل'; return; }
+    if (pass !== confirm) { err.textContent = 'كلمتا السر غير متطابقتين'; return; }
+
+    err.textContent = '';
+    const salt = crypto.getRandomValues(new Uint8Array(32));
+    const passHash = await hashPassword(pass, salt);
+    const recoveryCode = generateRecoveryCode();
+    const recoverySalt = crypto.getRandomValues(new Uint8Array(16));
+    const recoveryKey = await deriveKey(recoveryCode, recoverySalt, 50000);
+    const recoveryWrappedPass = await encryptData(recoveryKey, { pass });
+
+    cryptoKey = await deriveKey(pass, salt, PBKDF2_ITER);
+    currentRawPassword = pass;
+    const testToken = await encryptData(cryptoKey, { verify: 'ASHUR_VERIFIED_2024' });
+
+    localStorage.setItem(AUTH_KEY, JSON.stringify({
+        username: username || email, email: email || '', salt: Array.from(salt), hash: passHash, testToken,
+        iter: PBKDF2_ITER, recoveryCode, recoverySalt: Array.from(recoverySalt),
+        recoveryWrappedPass, createdAt: new Date().toISOString()
+    }));
+
+    if (fbAuth && email) { try { await fbAuth.createUserWithEmailAndPassword(email, pass); } catch {} }
+    sessionStorage.setItem(SESSION_PASS_KEY, btoa(unescape(encodeURIComponent(pass))));
+    await openVaultSuccess();
+    showToast(`تم إنشاء الحساب بنجاح! رمز الاسترداد: ${recoveryCode}`, 'success');
+}
+
+async function verifyLogin() {
+    const now = Date.now();
+    if (now < lockoutUntil) {
+        document.getElementById('authError').textContent = `الحساب مقفل، حاول بعد ${Math.ceil((lockoutUntil - now)/1000)} ثانية`;
+        return;
+    }
+    const userInput = document.getElementById('loginUser').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPass').value;
+    if (!pass) { document.getElementById('authError').textContent = 'أدخل كلمة السر'; return; }
+
+    const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}');
+    if (!auth.salt && fbAuth && userInput) {
+        try {
+            await fbAuth.signInWithEmailAndPassword(userInput, pass);
+            const salt = crypto.getRandomValues(new Uint8Array(32));
+            const passHash = await hashPassword(pass, salt);
+            cryptoKey = await deriveKey(pass, salt, PBKDF2_ITER);
+            currentRawPassword = pass;
+            const testToken = await encryptData(cryptoKey, { verify: 'ASHUR_VERIFIED_2024' });
+            localStorage.setItem(AUTH_KEY, JSON.stringify({ username: userInput, email: userInput, salt: Array.from(salt), hash: passHash, testToken, iter: PBKDF2_ITER }));
+            sessionStorage.setItem(SESSION_PASS_KEY, btoa(unescape(encodeURIComponent(pass))));
+            await openVaultSuccess();
+            await syncFromCloud();
+            return;
+        } catch {
+            document.getElementById('authError').textContent = 'بيانات الدخول غير صحيحة';
+            return;
+        }
+    }
+    if (!auth.salt) { document.getElementById('authError').textContent = 'لا يوجد حساب مسجل، أنشئ حساباً أولاً'; return; }
+    if (userInput && userInput !== (auth.email || '').toLowerCase() && userInput !== (auth.username || '').toLowerCase()) {
+        document.getElementById('authError').textContent = 'اسم المستخدم أو البريد غير مطابق';
+        return;
+    }
+
+    const salt = new Uint8Array(auth.salt);
+    const passHash = await hashPassword(pass, salt);
+    if (passHash !== auth.hash) {
+        // If user reset password via email, try Firebase Auth with the new password
+        const targetEmail = auth.email || userInput;
+        if (fbAuth && targetEmail && targetEmail.includes('@')) {
+            try {
+                await fbAuth.signInWithEmailAndPassword(targetEmail, pass);
+                const newSalt = crypto.getRandomValues(new Uint8Array(32));
+                const newHash = await hashPassword(pass, newSalt);
+                cryptoKey = await deriveKey(pass, newSalt, PBKDF2_ITER);
+                currentRawPassword = pass;
+                auth.salt = Array.from(newSalt); auth.hash = newHash; auth.iter = PBKDF2_ITER;
+                auth.testToken = await encryptData(cryptoKey, { verify: 'ASHUR_VERIFIED_2024' });
+                localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+                sessionStorage.setItem(SESSION_PASS_KEY, btoa(unescape(encodeURIComponent(pass))));
+                await openVaultSuccess();
+                await syncFromCloud();
+                return;
+            } catch {}
+        }
+        loginAttempts++;
+        const inp = document.getElementById('loginPass');
+        inp.classList.add('error'); setTimeout(() => inp.classList.remove('error'), 350);
+        if (loginAttempts >= MAX_ATTEMPTS) {
+            lockoutUntil = Date.now() + LOCKOUT_MS;
+            document.getElementById('authError').textContent = 'تم قفل الحساب لمدة 5 دقائق';
+            document.getElementById('attemptsHint').textContent = '';
+            loginAttempts = 0;
+        } else {
+            document.getElementById('authError').textContent = 'كلمة السر غير صحيحة';
+            document.getElementById('attemptsHint').textContent = `${MAX_ATTEMPTS - loginAttempts} محاولات متبقية`;
+        }
+        inp.value = '';
+        return;
+    }
+
+    cryptoKey = await deriveKey(pass, salt, auth.iter || 100000);
+    currentRawPassword = pass;
+    sessionStorage.setItem(SESSION_PASS_KEY, btoa(unescape(encodeURIComponent(pass))));
+    if (fbAuth && !fbAuth.currentUser && (auth.email || userInput)) {
+        try { await fbAuth.signInWithEmailAndPassword(auth.email || userInput, pass); } catch {}
+    }
+    await openVaultSuccess();
+}
+
+async function openVaultSuccess() {
+    loginAttempts = 0;
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('mainApp').style.display = 'block';
+    await initDB();
+    await migrateOldVaultIfNeeded();
+    await loadReceipts();
+}
+
+function logout() {
+    cryptoKey = null; currentRawPassword = null; allReceipts = [];
+    sessionStorage.removeItem(SESSION_PASS_KEY);
+    closeModal('settingsModal');
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('authError').textContent = '';
+    checkBioButton();
+}
+
+function goHome() {
+    document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+    document.body.style.overflow = '';
+    document.getElementById('searchInput').value = '';
+    setFilter('all');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============ BIOMETRICS ============
+function isNativeBiometricAvailable() { return !!(window.Capacitor?.Plugins?.NativeBiometric); }
+function checkBioButton() {
+    const bioData = localStorage.getItem(BIO_KEY);
+    document.getElementById('bioLoginBtn').style.display = (bioData && (isNativeBiometricAvailable() || window.PublicKeyCredential)) ? 'inline-flex' : 'none';
+}
+async function toggleBiometrics() {
+    if (localStorage.getItem(BIO_KEY)) {
+        localStorage.removeItem(BIO_KEY);
+        document.getElementById('bioToggleBtn').textContent = 'تفعيل بصمة الإصبع';
+        showToast('تم إلغاء تفعيل البصمة', 'info');
+        return;
+    }
+    if (isNativeBiometricAvailable()) {
+        try {
+            const { NativeBiometric } = window.Capacitor.Plugins;
+            await NativeBiometric.verifyIdentity({ reason: 'تأكيد البصمة لفتح تطبيق آشـور', title: 'آشـور', subtitle: 'تفعيل البصمة' });
+            await NativeBiometric.setCredentials({ username: 'ashur', password: currentRawPassword, server: 'ashur.app' });
+            localStorage.setItem(BIO_KEY, JSON.stringify({ native: true }));
+            document.getElementById('bioToggleBtn').textContent = 'إلغاء تفعيل البصمة ✅';
+            showToast('تم تفعيل بصمة الإصبع لتطبيق آشـور', 'success');
+            return;
+        } catch { showToast('تعذر تفعيل البصمة', 'error'); return; }
+    }
+    if (!window.PublicKeyCredential || !location.protocol.startsWith('http')) {
+        showToast('البصمة تعمل عند التثبيت كـ APK أو عبر رابط HTTPS', 'info');
+        return;
+    }
+    try {
+        const cred = await navigator.credentials.create({
+            publicKey: {
+                challenge: crypto.getRandomValues(new Uint8Array(32)),
+                rp: { name: 'آشـور' },
+                user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'ashur-owner', displayName: 'آشـور' },
+                pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+                timeout: 60000
+            }
+        });
+        const credId = Array.from(new Uint8Array(cred.rawId));
+        const bioHash = await crypto.subtle.digest('SHA-256', new Uint8Array(cred.rawId));
+        const wrapKey = await crypto.subtle.importKey('raw', bioHash, { name: 'AES-GCM' }, false, ['encrypt']);
+        const wrappedPass = await encryptData(wrapKey, { pass: currentRawPassword });
+        localStorage.setItem(BIO_KEY, JSON.stringify({ credId, wrappedPass }));
+        document.getElementById('bioToggleBtn').textContent = 'إلغاء تفعيل البصمة ✅';
+        showToast('تم تفعيل البصمة بنجاح', 'success');
+    } catch { showToast('تعذر تفعيل البصمة', 'error'); }
+}
+async function unlockWithBiometrics() {
+    const bioStr = localStorage.getItem(BIO_KEY); if (!bioStr) return;
+    const bio = JSON.parse(bioStr);
+    if (bio.native && isNativeBiometricAvailable()) {
+        try {
+            const { NativeBiometric } = window.Capacitor.Plugins;
+            await NativeBiometric.verifyIdentity({ reason: 'الفتح بالبصمة', title: 'آشـور', subtitle: 'استخدم بصمتك للدخول' });
+            const creds = await NativeBiometric.getCredentials({ server: 'ashur.app' });
+            document.getElementById('loginPass').value = creds.password;
+            await verifyLogin();
+            return;
+        } catch { showToast('فشل التحقق بالبصمة', 'error'); return; }
+    }
+    try {
+        const assertion = await navigator.credentials.get({
+            publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ id: new Uint8Array(bio.credId), type: 'public-key' }], userVerification: 'required', timeout: 60000 }
+        });
+        const bioHash = await crypto.subtle.digest('SHA-256', new Uint8Array(assertion.rawId));
+        const unwrapKey = await crypto.subtle.importKey('raw', bioHash, { name: 'AES-GCM' }, false, ['decrypt']);
+        const dec = await decryptData(unwrapKey, bio.wrappedPass);
+        document.getElementById('loginPass').value = dec.pass;
+        await verifyLogin();
+    } catch { showToast('فشل التحقق بالبصمة', 'error'); }
+}
+
+// ============ FORGOT PASSWORD ============
+function openForgotModal() { openModal('forgotModal'); }
+async function sendResetEmail() {
+    const email = document.getElementById('forgotEmail').value.trim();
+    if (!email) { showToast('أدخل البريد الإلكتروني', 'error'); return; }
+    if (fbAuth) {
+        try { await fbAuth.sendPasswordResetEmail(email); showToast(`تم إرسال رابط استعادة كلمة السر إلى ${email}`, 'success'); return; }
+        catch { showToast('تعذر الإرسال، تحقق من البريد أو الاتصال', 'error'); return; }
+    }
+    showToast('تأكد من الاتصال بالإنترنت أو استخدم رمز الاسترداد بالأسفل', 'info');
+}
+async function resetWithRecoveryCode() {
+    const code = document.getElementById('forgotRecoveryCode').value.trim().toUpperCase();
+    const newPass = document.getElementById('forgotNewPass').value;
+    const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}');
+    if (!auth.recoverySalt || !auth.recoveryWrappedPass) { showToast('لا يوجد رمز استرداد', 'error'); return; }
+    if (newPass.length < 8) { showToast('كلمة السر الجديدة 8 أحرف على الأقل', 'error'); return; }
+    try {
+        const recKey = await deriveKey(code, new Uint8Array(auth.recoverySalt), 50000);
+        const dec = await decryptData(recKey, auth.recoveryWrappedPass);
+        const oldKey = await deriveKey(dec.pass, new Uint8Array(auth.salt), auth.iter || PBKDF2_ITER);
+        await initDB();
+        const existing = await dbGetAllEncrypted(oldKey);
+        const newSalt = crypto.getRandomValues(new Uint8Array(32));
+        const newHash = await hashPassword(newPass, newSalt);
+        const newKey = await deriveKey(newPass, newSalt, PBKDF2_ITER);
+        auth.salt = Array.from(newSalt); auth.hash = newHash; auth.iter = PBKDF2_ITER;
+        auth.testToken = await encryptData(newKey, { verify: 'ASHUR_VERIFIED_2024' });
+        auth.recoveryWrappedPass = await encryptData(recKey, { pass: newPass });
+        localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+        cryptoKey = newKey;
+        for (const r of existing) await dbPutReceipt(r);
+        closeModal('forgotModal');
+        showToast('تم تحديث كلمة السر بنجاح', 'success');
+    } catch { showToast('رمز الاسترداد غير صحيح', 'error'); }
+}
+
+// ============ INDEXED DB (PER-RECORD SCALABLE) ============
+function initDB() {
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = e => {
+            const d = e.target.result;
+            if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'id' }).createIndex('createdAt', 'createdAt', { unique: false });
+        };
+        req.onsuccess = e => { db = e.target.result; resolve(db); };
+        req.onerror = e => reject(e.target.error);
+    });
+}
+async function migrateOldVaultIfNeeded() {
+    try {
+        const oldReq = indexedDB.open(OLD_DB_NAME, 1);
+        oldReq.onsuccess = async e => {
+            const oldDb = e.target.result;
+            if (!oldDb.objectStoreNames.contains('encrypted_data')) return;
+            const getReq = oldDb.transaction('encrypted_data', 'readonly').objectStore('encrypted_data').get('receipts_data');
+            getReq.onsuccess = async () => {
+                if (getReq.result?.encrypted && allReceipts.length === 0) {
+                    try {
+                        const list = await decryptData(cryptoKey, getReq.result.encrypted);
+                        for (const r of list) await dbPutReceipt(r);
+                        await loadReceipts();
+                    } catch {}
+                }
+            };
+        };
+    } catch {}
+}
+async function dbPutReceipt(receipt) {
+    const encrypted = await encryptData(cryptoKey, receipt);
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put({ id: receipt.id, createdAt: receipt.createdAt, encrypted });
+        tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+    });
+}
+async function dbDeleteReceipt(id) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+    });
+}
+async function dbGetAllEncrypted(keyToUse = cryptoKey) {
+    return new Promise((resolve, reject) => {
+        const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+        req.onsuccess = async () => {
+            const out = [];
+            for (const row of req.result) { try { out.push(await decryptData(keyToUse, row.encrypted)); } catch {} }
+            resolve(out);
+        };
+        req.onerror = () => reject(req.error);
+    });
+}
+
+// ============ LOAD, FILTER & CHUNKED RENDERING ============
+async function loadReceipts() {
+    allReceipts = await dbGetAllEncrypted();
+    allReceipts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    updateStats();
+    applyFilters();
+}
+function setFilter(filterType) {
+    currentFilter = filterType;
+    document.getElementById('filterAllCard').className = 'stat-card' + (filterType === 'all' ? ' active' : '');
+    document.getElementById('filterActiveCard').className = 'stat-card' + (filterType === 'active' ? ' active-green' : '');
+    document.getElementById('filterExpiredCard').className = 'stat-card' + (filterType === 'expired' ? ' active-red' : '');
+    applyFilters();
+}
+function applyFilters() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    filteredReceipts = allReceipts.filter(r => {
+        if (currentFilter === 'active' && getWarrantyStatus(r).status !== 'active') return false;
+        if (currentFilter === 'expired' && getWarrantyStatus(r).status !== 'expired') return false;
+        if (!q) return true;
+        return (r.customerName && r.customerName.toLowerCase().includes(q)) ||
+               (r.companyName && r.companyName.toLowerCase().includes(q)) ||
+               (r.phone && r.phone.includes(q)) || (r.address && r.address.toLowerCase().includes(q)) ||
+               (r.details && r.details.toLowerCase().includes(q)) || (r.receiptNumber && r.receiptNumber.toLowerCase().includes(q));
+    });
+    renderedCount = 0;
+    document.getElementById('receiptsGrid').innerHTML = '';
+    loadMoreCards();
+}
+function loadMoreCards() {
+    const grid = document.getElementById('receiptsGrid'), empty = document.getElementById('emptyState'), wrap = document.getElementById('loadMoreWrap');
+    if (filteredReceipts.length === 0) { empty.style.display = 'block'; wrap.style.display = 'none'; return; }
+    empty.style.display = 'none';
+    const slice = filteredReceipts.slice(renderedCount, renderedCount + PAGE_SIZE);
+    grid.insertAdjacentHTML('beforeend', slice.map(renderCardHtml).join(''));
+    renderedCount += slice.length;
+    wrap.style.display = renderedCount < filteredReceipts.length ? 'block' : 'none';
+}
+function renderCardHtml(r) {
+    const w = getWarrantyStatus(r), name = r.customerName || r.companyName || 'وصل بدون اسم';
+    const date = r.purchaseDate ? formatDate(r.purchaseDate) : formatDate(r.createdAt);
+    return `
+    <div class="receipt-card" onclick="viewReceipt('${r.id}')">
+        <div class="receipt-card-head"><span class="receipt-num">#${r.receiptNumber || r.id.slice(-6).toUpperCase()}</span><span class="receipt-dt">${date}</span></div>
+        <div class="receipt-card-body">
+            <div class="receipt-name">${esc(name)}</div>
+            ${r.companyName && r.customerName ? `<div class="receipt-comp">${esc(r.companyName)}</div>` : ''}
+            <div class="receipt-meta">
+                ${r.phone ? `<div class="receipt-meta-row"><span>📞</span><span style="direction:ltr">${esc(r.phone)}</span></div>` : ''}
+                ${r.address ? `<div class="receipt-meta-row"><span>📍</span>${esc(r.address)}</div>` : ''}
+                ${r.details ? `<div class="receipt-meta-row"><span>📝</span>${esc(r.details.substring(0,55))}${r.details.length>55?'...':''}</div>` : ''}
+            </div>
+        </div>
+        <div class="receipt-card-foot">
+            <div>${r.hasWarranty ? `<span class="w-badge ${w.status}"><span class="w-dot ${w.status}"></span>${w.text}</span>` : '<span class="w-badge none">بدون ضمان</span>'}</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                ${r.totalAmount ? `<span class="receipt-amt">${esc(r.totalAmount)}</span>` : ''}
+                <div class="card-btns" onclick="event.stopPropagation()">
+                    <button type="button" class="mini-btn" onclick="editReceipt('${r.id}')" title="تعديل"><svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                    <button type="button" class="mini-btn del" onclick="confirmDelete('${r.id}')" title="حذف"><svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+}
+function updateStats() {
+    document.getElementById('totalReceipts').textContent = allReceipts.length;
+    let a = 0, e = 0;
+    allReceipts.forEach(r => { if (r.hasWarranty) { const s = getWarrantyStatus(r); if (s.status === 'active') a++; else if (s.status === 'expired') e++; } });
+    document.getElementById('activeWarranties').textContent = a;
+    document.getElementById('expiredWarranties').textContent = e;
+}
+function getWarrantyStatus(r) {
+    if (!r.hasWarranty) return { status: 'none', text: 'بدون ضمان' };
+    if (r.warrantyType === 'lifetime') return { status: 'active', text: 'ضمان مدى الحياة' };
+    if (r.warrantyType === 'duration' && r.warrantyEndDate) {
+        const end = new Date(r.warrantyEndDate), now = new Date();
+        if (now <= end) return { status: 'active', text: `ضمان فعال (${Math.ceil((end - now) / 86400000)} يوم)` };
+        return { status: 'expired', text: 'ضمان منتهي الصلاحية' };
+    }
+    return { status: 'none', text: 'بدون ضمان' };
+}
+function toggleWarranty() {
+    warrantyEnabled = !warrantyEnabled;
+    document.getElementById('warrantyToggle').classList.toggle('active', warrantyEnabled);
+    document.getElementById('warrantyOptions').classList.toggle('show', warrantyEnabled);
+}
+function setWarrantyType(type, btn) {
+    currentWarrantyType = type;
+    document.querySelectorAll('.warranty-type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('warrantyDurationInput').classList.toggle('show', type === 'duration');
+}
+
+function openAddModal() {
+    document.getElementById('modalTitle').textContent = 'إضافة وصل جديد';
+    document.getElementById('saveBtn').textContent = 'حفظ الوصل';
+    document.getElementById('editId').value = '';
+    ['customerName','companyName','address','phone','purchaseDate','purchaseTime','totalAmount','details','notes','warrantyDuration'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('purchaseDate').value = new Date().toISOString().split('T')[0];
+    warrantyEnabled = false; currentWarrantyType = 'lifetime';
+    document.getElementById('warrantyToggle').classList.remove('active');
+    document.getElementById('warrantyOptions').classList.remove('show');
+    document.querySelectorAll('.warranty-type-btn')[0].classList.add('active');
+    document.querySelectorAll('.warranty-type-btn')[1].classList.remove('active');
+    document.getElementById('warrantyDurationInput').classList.remove('show');
+    openModal('receiptModal');
+}
+
+async function saveReceipt() {
+    const editId = document.getElementById('editId').value;
+    const existing = editId ? allReceipts.find(r => r.id === editId) : null;
+    const receipt = {
+        id: editId || (Date.now().toString(36) + Math.random().toString(36).substr(2, 9)),
+        customerName: document.getElementById('customerName').value.trim(),
+        companyName: document.getElementById('companyName').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        purchaseDate: document.getElementById('purchaseDate').value,
+        purchaseTime: document.getElementById('purchaseTime').value,
+        totalAmount: document.getElementById('totalAmount').value.trim(),
+        details: document.getElementById('details').value.trim(),
+        notes: document.getElementById('notes').value.trim(),
+        hasWarranty: warrantyEnabled,
+        warrantyType: warrantyEnabled ? currentWarrantyType : null,
+        warrantyDuration: null, warrantyUnit: null, warrantyEndDate: null,
+        createdAt: existing?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        receiptNumber: existing?.receiptNumber || `ASH-${new Date().getFullYear()}-${Math.floor(Math.random()*9000)+1000}`
+    };
+    if (warrantyEnabled && currentWarrantyType === 'duration') {
+        const dur = parseInt(document.getElementById('warrantyDuration').value);
+        const unit = document.getElementById('warrantyUnit').value;
+        if (!dur || dur <= 0) { showToast('أدخل مدة الضمان', 'error'); return; }
+        receipt.warrantyDuration = dur; receipt.warrantyUnit = unit;
+        const start = receipt.purchaseDate ? new Date(receipt.purchaseDate) : new Date();
+        const end = new Date(start);
+        if (unit === 'days') end.setDate(end.getDate() + dur);
+        else if (unit === 'months') end.setMonth(end.getMonth() + dur);
+        else end.setFullYear(end.getFullYear() + dur);
+        receipt.warrantyEndDate = end.toISOString();
+    }
+    await dbPutReceipt(receipt);
+    if (editId) { const idx = allReceipts.findIndex(r => r.id === editId); if (idx >= 0) allReceipts[idx] = receipt; }
+    else allReceipts.unshift(receipt);
+    syncToCloud();
+    closeModal('receiptModal');
+    updateStats(); applyFilters();
+    showToast(editId ? 'تم تحديث الوصل' : 'تم حفظ الوصل', 'success');
+}
+
+function editReceipt(id) {
+    const r = allReceipts.find(x => x.id === id); if (!r) return;
+    document.getElementById('modalTitle').textContent = 'تعديل الوصل';
+    document.getElementById('saveBtn').textContent = 'حفظ التعديلات';
+    document.getElementById('editId').value = id;
+    document.getElementById('customerName').value = r.customerName || '';
+    document.getElementById('companyName').value = r.companyName || '';
+    document.getElementById('address').value = r.address || '';
+    document.getElementById('phone').value = r.phone || '';
+    document.getElementById('purchaseDate').value = r.purchaseDate || '';
+    document.getElementById('purchaseTime').value = r.purchaseTime || '';
+    document.getElementById('totalAmount').value = r.totalAmount || '';
+    document.getElementById('details').value = r.details || '';
+    document.getElementById('notes').value = r.notes || '';
+    warrantyEnabled = r.hasWarranty || false;
+    currentWarrantyType = r.warrantyType || 'lifetime';
+    document.getElementById('warrantyToggle').classList.toggle('active', warrantyEnabled);
+    document.getElementById('warrantyOptions').classList.toggle('show', warrantyEnabled);
+    document.querySelectorAll('.warranty-type-btn')[0].classList.toggle('active', currentWarrantyType === 'lifetime');
+    document.querySelectorAll('.warranty-type-btn')[1].classList.toggle('active', currentWarrantyType === 'duration');
+    document.getElementById('warrantyDurationInput').classList.toggle('show', currentWarrantyType === 'duration');
+    if (currentWarrantyType === 'duration') {
+        document.getElementById('warrantyDuration').value = r.warrantyDuration || '';
+        document.getElementById('warrantyUnit').value = r.warrantyUnit || 'months';
+    }
+    openModal('receiptModal');
+}
+
+function confirmDelete(id) {
+    const r = allReceipts.find(x => x.id === id);
+    document.getElementById('confirmMessage').textContent = `هل أنت متأكد من حذف وصل "${r?.customerName || r?.companyName || 'هذا الوصل'}"؟`;
+    document.getElementById('confirmDeleteBtn').onclick = async () => {
+        await dbDeleteReceipt(id);
+        allReceipts = allReceipts.filter(x => x.id !== id);
+        syncToCloud();
+        closeModal('confirmModal'); closeModal('viewModal');
+        updateStats(); applyFilters();
+        showToast('تم حذف الوصل', 'info');
+    };
+    openModal('confirmModal');
+}
+
+function viewReceipt(id) {
+    const r = allReceipts.find(x => x.id === id); if (!r) return;
+    const w = getWarrantyStatus(r), date = r.purchaseDate ? formatDate(r.purchaseDate) : formatDate(r.createdAt);
+    let fields = '';
+    if (r.customerName) fields += field('الاسم', r.customerName);
+    if (r.companyName) fields += field('الشركة', r.companyName);
+    if (r.phone) fields += field('الرقم', r.phone, 'direction:ltr;text-align:right');
+    if (r.address) fields += field('العنوان', r.address);
+    if (r.totalAmount) fields += field('المبلغ الكلي', r.totalAmount, 'font-weight:700;color:var(--primary)');
+    if (r.details) fields += field('التفاصيل', r.details);
+    if (r.notes) fields += field('ملاحظات', r.notes);
+
+    let wHtml = '';
+    if (r.hasWarranty) {
+        const cls = w.status, txt = cls === 'active' ? 'الضمان فعال' : 'الضمان منتهي الصلاحية';
+        const period = r.warrantyType === 'lifetime' ? 'مدى الحياة' : r.warrantyEndDate ? `حتى ${formatDate(r.warrantyEndDate)}` : '';
+        wHtml = `<div class="receipt-warranty-section ${cls}"><div class="warranty-status-text" style="color:${cls==='active'?'var(--success)':'var(--danger)'}"><span class="warranty-big-dot ${cls}"></span>${txt}</div><div style="font-size:0.82rem;color:var(--muted);font-weight:600;">${period}</div></div>`;
+    }
+
+    document.getElementById('receiptViewContent').innerHTML = `
+        <div class="receipt-view-header">
+            <div class="receipt-brand"><img src="logo.jpg" alt="آشـور"><span class="receipt-brand-name">ASHUR</span></div>
+            <div class="receipt-company-info">مختصون بصناعة وتجارة القاصات والابواب الحصينة<br>بغداد - شارع النضال مجاور الهيئة العامة للكمارك</div>
+        </div>
+        <div class="receipt-view-title">اشور خيارك الأفضل</div>
+        <div class="receipt-view-date"><span>#${r.receiptNumber || r.id.slice(-6).toUpperCase()}</span><span>التاريخ: ${date} ${r.purchaseTime ? '- ' + r.purchaseTime : ''}</span></div>
+        <div class="receipt-view-body">${fields || '<p style="text-align:center;color:var(--muted);padding:16px">لا توجد بيانات</p>'}</div>
+        ${wHtml}
+        <div class="receipt-view-footer"><p>شكراً لتعاملكم معنا</p><div class="phones">07727284950 &nbsp;&nbsp; 07702511878</div></div>
+    `;
+
+    document.getElementById('viewModalActions').innerHTML = `
+        <button type="button" class="btn btn-gold" onclick="downloadReceiptImage('${r.id}')">حفظ الوصل</button>
+        <button type="button" class="btn btn-success" onclick="sendReceiptToCustomer('${r.id}')">إرسال</button>
+        <button type="button" class="btn btn-primary" onclick="editReceipt('${r.id}');closeModal('viewModal');">تعديل</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDelete('${r.id}')">حذف</button>
+    `;
+    openModal('viewModal');
+}
+function field(label, value, style = '') {
+    return `<div class="receipt-field"><div class="receipt-field-label">${label}</div><div class="receipt-field-sep">/</div><div class="receipt-field-value" style="${style}">${esc(value)}</div></div>`;
+}
+
+// ============ RECEIPT PNG EXPORT / SHARE ============
+async function buildReceiptBlob(r) {
+    const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 1120;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#F6F1E4'; ctx.fillRect(0, 0, 900, 1120);
+    ctx.strokeStyle = '#252754'; ctx.lineWidth = 6; ctx.strokeRect(20, 20, 860, 1080);
+
+    try {
+        const img = new Image(); img.src = 'logo.jpg';
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+        ctx.save(); ctx.beginPath(); ctx.arc(97, 92, 46, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+        ctx.drawImage(img, 51, 46, 92, 92); ctx.restore();
+        ctx.beginPath(); ctx.arc(97, 92, 46, 0, Math.PI * 2); ctx.strokeStyle = '#C9A96E'; ctx.lineWidth = 3; ctx.stroke();
+    } catch {}
+
+    ctx.fillStyle = '#252754'; ctx.textAlign = 'left'; ctx.font = 'bold 34px Cairo, Arial'; ctx.fillText('ASHUR', 160, 95);
+    ctx.font = '18px Cairo, Arial'; ctx.fillText('SAFE STORE', 160, 122);
+    ctx.textAlign = 'right'; ctx.font = 'bold 22px Cairo, Arial';
+    ctx.fillText('مختصون بصناعة وتجارة القاصات والابواب الحصينة', 850, 82);
+    ctx.font = '18px Cairo, Arial'; ctx.fillStyle = '#555';
+    ctx.fillText('بغداد - شارع النضال مجاور الهيئة العامة للكمارك', 850, 114);
+
+    ctx.beginPath(); ctx.moveTo(45, 160); ctx.lineTo(855, 160); ctx.strokeStyle = '#252754'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = 'rgba(201,169,110,0.22)'; ctx.fillRect(45, 175, 810, 52);
+    ctx.fillStyle = '#252754'; ctx.textAlign = 'center'; ctx.font = 'bold 28px Cairo, Arial'; ctx.fillText('اشور خيارك الأفضل', 450, 210);
+
+    const dateStr = r.purchaseDate ? formatDate(r.purchaseDate) : formatDate(r.createdAt);
+    ctx.font = '20px Cairo, Arial'; ctx.fillStyle = '#444';
+    ctx.textAlign = 'left'; ctx.fillText(`#${r.receiptNumber || r.id.slice(-6).toUpperCase()}`, 55, 265);
+    ctx.textAlign = 'right'; ctx.fillText(`التاريخ: ${dateStr} ${r.purchaseTime ? '- ' + r.purchaseTime : ''}`, 845, 265);
+
+    const rows = [['الاسم', r.customerName], ['الشركة', r.companyName], ['الرقم', r.phone], ['العنوان', r.address], ['المبلغ الكلي', r.totalAmount], ['التفاصيل', r.details], ['ملاحظات', r.notes]].filter(x => x[1]);
+    let y = 300; ctx.strokeStyle = '#D5CCB8'; ctx.lineWidth = 2;
+    rows.forEach(([lbl, val]) => {
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(45, y, 810, 74); ctx.strokeRect(45, y, 810, 74);
+        ctx.fillStyle = '#252754'; ctx.textAlign = 'right'; ctx.font = 'bold 22px Cairo, Arial'; ctx.fillText(`${lbl} /`, 830, y + 44);
+        ctx.fillStyle = '#111'; ctx.font = '22px Cairo, Arial'; ctx.fillText(String(val).slice(0, 55), 670, y + 44);
+        y += 82;
+    });
+
+    if (r.hasWarranty) {
+        const w = getWarrantyStatus(r), isOk = w.status === 'active';
+        ctx.fillStyle = isOk ? 'rgba(22,163,74,0.12)' : 'rgba(224,62,82,0.12)'; ctx.fillRect(45, 890, 810, 64);
+        ctx.fillStyle = isOk ? '#16A34A' : '#E03E52'; ctx.textAlign = 'center'; ctx.font = 'bold 24px Cairo, Arial';
+        const period = r.warrantyType === 'lifetime' ? 'مدى الحياة' : (r.warrantyEndDate ? `حتى ${formatDate(r.warrantyEndDate)}` : '');
+        ctx.fillText(`${isOk ? '● الضمان فعال' : '● الضمان منتهي'} ${period ? '(' + period + ')' : ''}`, 450, 931);
+    }
+
+    ctx.fillStyle = '#252754'; ctx.fillRect(20, 985, 860, 115);
+    ctx.fillStyle = '#DFC38D'; ctx.textAlign = 'center'; ctx.font = 'bold 26px Cairo, Arial'; ctx.fillText('شكراً لتعاملكم معنا', 450, 1035);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '22px Cairo, Arial'; ctx.fillText('07727284950   |   07702511878', 450, 1075);
+
+    return new Promise(res => canvas.toBlob(blob => res({ blob, dateStr }), 'image/png'));
+}
+async function downloadReceiptImage(id) {
+    const r = allReceipts.find(x => x.id === id); if (!r) return;
+    const { blob } = await buildReceiptBlob(r);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `Ashur_Receipt_${r.customerName || r.receiptNumber}.png`;
+    a.click(); URL.revokeObjectURL(a.href);
+    showToast('تم حفظ صورة الوصل في جهازك', 'success');
+}
+async function sendReceiptToCustomer(id) {
+    const r = allReceipts.find(x => x.id === id); if (!r) return;
+    const { blob, dateStr } = await buildReceiptBlob(r);
+    const file = new File([blob], `Ashur_${r.customerName || r.receiptNumber}.png`, { type: 'image/png' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ title: 'وصل آشـور', text: `مرحباً، هذا وصلك - التاريخ: ${dateStr}`, files: [file] }); return; } catch {}
+    }
+    const msg = `مرحباً ${r.customerName || ''}\nهذا وصلك من *آشـور*\nرقم الوصل: ${r.receiptNumber}\nالتاريخ: ${dateStr}${r.totalAmount ? '\nالمبلغ الكلي: ' + r.totalAmount : ''}`;
+    const phoneClean = (r.phone || '').replace(/\D/g, '');
+    window.open(phoneClean ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ============ SETTINGS & BACKUP ============
+function openSettingsModal() {
+    const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}');
+    document.getElementById('accountInfoText').textContent = `المستخدم: ${auth.username || '—'} ${auth.email ? '| ' + auth.email : ''}`;
+    document.getElementById('recoveryCodeDisplay').textContent = auth.recoveryCode || 'غير متوفر';
+    document.getElementById('bioToggleBtn').textContent = localStorage.getItem(BIO_KEY) ? 'إلغاء تفعيل البصمة ✅' : 'تفعيل بصمة الإصبع';
+    openModal('settingsModal');
+}
+async function exportBackup() {
+    const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}');
+    const payload = await encryptData(cryptoKey, { receipts: allReceipts, exportedAt: new Date().toISOString() });
+    const blob = new Blob([JSON.stringify({ app: 'ASHUR_SAFE_STORE', encrypted: true, salt: auth.salt, iter: auth.iter || PBKDF2_ITER, payload })], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ashur_backup_${new Date().toISOString().split('T')[0]}.ashur`;
+    a.click(); URL.revokeObjectURL(a.href);
+    showToast('تم تصدير النسخة الاحتياطية', 'success');
+}
+function importData() { document.getElementById('importFileInput').click(); }
+async function handleImport(e) {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+        const data = JSON.parse(await file.text());
+        let list = [];
+        if (data.encrypted && data.payload) {
+            const k = await deriveKey(currentRawPassword, new Uint8Array(data.salt), data.iter || PBKDF2_ITER);
+            list = (await decryptData(k, data.payload)).receipts || [];
+        } else if (Array.isArray(data.receipts)) list = data.receipts;
+        else { showToast('ملف غير صالح', 'error'); return; }
+        const ids = new Set(allReceipts.map(r => r.id));
+        let count = 0;
+        for (const r of list) { if (!ids.has(r.id)) { await dbPutReceipt(r); count++; } }
+        await loadReceipts();
+        showToast(`تم استيراد ${count} وصل`, 'success');
+    } catch { showToast('فشل استيراد الملف', 'error'); }
+    e.target.value = '';
+}
+
+// ============ UTILS & INIT ============
+function openModal(id) { document.getElementById(id).classList.add('active'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow = ''; }
+function formatDate(d) { try { return new Date(d).toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' }); } catch { return d; } }
+function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function togglePass(id) { const i = document.getElementById(id); i.type = i.type === 'password' ? 'text' : 'password'; }
+function showToast(msg, type = 'info') {
+    const c = document.getElementById('toastContainer'), t = document.createElement('div');
+    t.className = `toast ${type}`; t.textContent = msg; c.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3200);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => { m.classList.remove('active'); document.body.style.overflow = ''; }); });
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) { o.classList.remove('active'); document.body.style.overflow = ''; } }));
+
+document.addEventListener('DOMContentLoaded', async () => {
+    setTimeout(() => {
+        const sp = document.getElementById('splashScreen');
+        if (sp) { sp.classList.add('done'); setTimeout(() => sp.remove(), 550); }
+    }, 800);
+
+    initFirebase();
+    const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}');
+    if (!auth.salt) switchAuthTab('register');
+    else { switchAuthTab('login'); checkBioButton(); }
+
+    const savedSess = sessionStorage.getItem(SESSION_PASS_KEY);
+    if (savedSess && auth.salt) {
+        try {
+            const pass = decodeURIComponent(escape(atob(savedSess)));
+            const passHash = await hashPassword(pass, new Uint8Array(auth.salt));
+            if (passHash === auth.hash) {
+                cryptoKey = await deriveKey(pass, new Uint8Array(auth.salt), auth.iter || PBKDF2_ITER);
+                currentRawPassword = pass;
+                await openVaultSuccess();
+            }
+        } catch {}
+    }
+});
+</script>
+</body>
+</html>
